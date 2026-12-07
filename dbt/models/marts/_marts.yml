@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dim_games
+    description: One row per game that has appeared on a Steam top-100 chart.
+    columns:
+      - {name: app_id, description: "Steam app id (primary key).", data_tests: [unique, not_null]}
+      - {name: game_name, data_tests: [not_null]}
+      - {name: genres, description: "All store genres, comma separated, ignoring 'Free To Play'."}
+      - name: price_tier
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Free, Under $20, $20 to $39.99, $40 and up, Unknown]}
+
+  - name: fct_player_counts
+    description: Player count history, one row per charted game per snapshot.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [app_id, snapshot_at]}
+    columns:
+      - name: app_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_games'), field: app_id}}
+      - name: players
+        data_tests:
+          - dbt_utils.accepted_range: {arguments: {min_value: 0}}
+
+  - name: fct_monthly_reviews
+    description: Review volume and positive rate, one row per game per month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [app_id, review_month]}
+    columns:
+      - name: app_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_games'), field: app_id}}
+      - name: positive_rate
+        description: Positive reviews / all reviews; null when there were none.
+        data_tests:
+          - dbt_utils.accepted_range: {arguments: {min_value: 0, max_value: 1}}
+      - {name: is_partial_month, description: "True if the month was still running when pulled."}
+
+  - name: mart_game_overview
+    description: One row per game with current players, rank, price and sentiment.
+    columns:
+      - {name: app_id, data_tests: [unique, not_null]}
+      - {name: sentiment_shift, description: "Last-30-day positive rate minus lifetime positive rate."}

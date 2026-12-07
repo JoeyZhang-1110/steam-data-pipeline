@@ -1,0 +1,16 @@
+# credentials - never commit
+.env
+*.p8
+*.pem
+*.pub
+.streamlit/secrets.toml
+
+# build output
+__pycache__/
+.pytest_cache/
+.venv/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+dbt/.user.yml

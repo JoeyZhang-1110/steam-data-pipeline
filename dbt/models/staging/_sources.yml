@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+    schema: RAW
+    description: Untouched Steam API responses, one per row, loaded by the Python pipeline.
+    loader: pipeline/load.py
+    tables:
+      - name: charts
+        description: Top-100 charts (players in game now, most played this week).
+      - name: app_details
+        description: Store metadata per app.
+      - name: review_histograms
+        description: Positive / negative review counts over time per app.

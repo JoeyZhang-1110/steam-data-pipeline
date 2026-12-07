@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_player_counts
+    description: Players in game now, one row per game per Steam chart update.
+    columns:
+      - {name: app_id, data_tests: [not_null]}
+      - {name: snapshot_at, description: "Steam's chart update time (UTC).", data_tests: [not_null]}
+  - name: stg_weekly_ranks
+    description: Weekly most-played chart, one row per game per rollup date.
+    columns:
+      - {name: app_id, data_tests: [not_null]}
+  - name: stg_games
+    description: Latest store metadata per game.
+    columns:
+      - {name: app_id, data_tests: [unique, not_null]}
+      - {name: game_name, data_tests: [not_null]}
+  - name: stg_reviews
+    description: Positive and negative review counts per game and period.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [app_id, period_type, period_start]}
+    columns:
+      - name: period_type
+        data_tests:
+          - accepted_values: {arguments: {values: [day, week, month]}}
